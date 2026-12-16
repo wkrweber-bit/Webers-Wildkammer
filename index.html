@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weber's Wildkammer</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:0;background:#f6f1ea;color:#2b1d17}
+  header{background:#5c3a2e;color:#fff;padding:20px 16px;text-align:center}
+  h1{margin:0;font-size:1.5rem} header p{margin:6px 0 0;opacity:.85}
+  main{max-width:560px;margin:0 auto;padding:16px}
+  h2{margin:24px 0 8px;font-size:1.15rem;border-bottom:2px solid #5c3a2e}
+  .row{display:flex;align-items:center;gap:8px;background:#fff;border-radius:8px;padding:10px;margin:6px 0}
+  .row .n{flex:1} .row .p{color:#6b5a50;font-size:.9rem;white-space:nowrap}
+  .row input{width:64px;font-size:1rem;padding:6px;text-align:center}
+  textarea,input.t{width:100%;box-sizing:border-box;font-size:1rem;padding:10px;border:1px solid #c9b8aa;border-radius:8px}
+  button{display:block;width:100%;margin:16px 0;padding:14px;font-size:1.1rem;font-weight:bold;color:#fff;background:#25a244;border:0;border-radius:10px}
+  .hero{width:100%;border-radius:10px;margin:8px 0}
+  .thumb{width:56px;height:56px;object-fit:cover;border-radius:6px}
+  footer{text-align:center;color:#6b5a50;font-size:.85rem;padding:16px}
+</style>
+</head>
+<body>
+<header><h1>Weber's Wildkammer</h1><p>Wild aus der Region – frisch aus Mamming</p></header>
+<main>
+<img class="hero" src="fotos/titel.jpg" alt="" onerror="this.remove()">
+<p>Menge eintragen und per WhatsApp bestellen. Ich melde mich mit Abholzeit und Gesamtpreis.</p>
+<div id="list"></div>
+<h2>Dein Name</h2>
+<input class="t" id="name" placeholder="Name">
+<h2>Anmerkung</h2>
+<textarea id="note" rows="3" placeholder="z. B. Wunschtermin, Portionsgröße"></textarea>
+<button id="send">Per WhatsApp bestellen</button>
+</main>
+<footer>Wolfgang Weber · Bajuwarenweg 6 · 94437 Mamming · Tel. 0171 1254263</footer>
+<script>
+const PHONE = "491711254263";
+// Preise hier pflegen: price = "" zeigt "auf Anfrage"
+const PRODUCTS = [
+  {group:"Reh", items:[
+    {n:"Rücken", p:""},{n:"Keule", p:""},{n:"Filet", p:""},{n:"Gulasch", p:""},
+    {n:"Schnitzel", p:""},{n:"Für Gehacktes", p:""}]},
+  {group:"Wildschwein", items:[
+    {n:"Rücken", p:""},{n:"Keule", p:""},{n:"Filet", p:""},{n:"Gulasch", p:""},
+    {n:"Schnitzel", p:""},{n:"Für Gehacktes", p:""}]}
+];
+const list = document.getElementById("list");
+PRODUCTS.forEach((g,gi)=>{
+  const slug = t => t.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-");
+  list.insertAdjacentHTML("beforeend", `<h2>${g.group}</h2>
+    <img class="hero" src="fotos/${slug(g.group)}.jpg" alt="" onerror="this.remove()">`);
+  g.items.forEach((it,ii)=>{
+    list.insertAdjacentHTML("beforeend",
+      `<div class="row"><img class="thumb" src="fotos/${slug(g.group)}-${slug(it.n)}.jpg" alt="" onerror="this.remove()"><span class="n">${it.n}</span>
+       <span class="p">${it.p ? it.p : "auf Anfrage"}</span>
+       <input type="number" min="0" step="0.5" inputmode="decimal" id="q${gi}_${ii}" placeholder="kg"></div>`);
+  });
+});
+document.getElementById("send").onclick = () => {
+  const lines = [];
+  PRODUCTS.forEach((g,gi)=>g.items.forEach((it,ii)=>{
+    const v = document.getElementById(`q${gi}_${ii}`).value;
+    if (v && Number(v) > 0) lines.push(`- ${g.group} ${it.n}: ${v} kg`);
+  }));
+  const name = document.getElementById("name").value.trim();
+  const note = document.getElementById("note").value.trim();
+  if (!lines.length) { alert("Bitte mindestens eine Menge eintragen."); return; }
+  const msg = `Hallo Wolfgang, ich möchte bestellen:\n${lines.join("\n")}` +
+    (note ? `\n\nAnmerkung: ${note}` : "") + (name ? `\n\nViele Grüße, ${name}` : "");
+  location.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`;
+};
+</script>
+</body>
+</html>

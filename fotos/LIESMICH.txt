@@ -1,0 +1,6 @@
+Fotos hier ablegen (JPG, am besten max. 1200 px breit). Fehlt ein Foto, wird es einfach nicht angezeigt.
+
+titel.jpg                 Titelbild oben
+reh.jpg, wildschwein.jpg  Bild über der jeweiligen Gruppe
+reh-ruecken.jpg           kleines Bild je Produkt: <tier>-<produkt>.jpg
+  Produkte: ruecken, keule, filet, gulasch, schnitzel, fuer-gehacktes

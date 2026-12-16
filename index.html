@@ -24,7 +24,7 @@
 <header><h1>Weber's Wildkammer</h1><p>Wild aus der Region – frisch aus Mamming</p></header>
 <main>
 <img class="hero" src="fotos/titel.jpg" alt="" onerror="this.remove()">
-<p>Menge eintragen und per WhatsApp bestellen. Ich melde mich mit Abholzeit und Gesamtpreis.</p>
+<p>Menge eintragen (kg, Stück oder Paar) und per WhatsApp bestellen. Ich melde mich mit Abholzeit und Gesamtpreis.</p>
 <div id="list"></div>
 <h2>Dein Name</h2>
 <input class="t" id="name" placeholder="Name">
@@ -37,12 +37,18 @@
 const PHONE = "491711254263";
 // Preise hier pflegen: price = "" zeigt "auf Anfrage"
 const PRODUCTS = [
-  {group:"Reh", items:[
-    {n:"Rücken", p:""},{n:"Keule", p:""},{n:"Filet", p:""},{n:"Gulasch", p:""},
-    {n:"Schnitzel", p:""},{n:"Für Gehacktes", p:""}]},
-  {group:"Wildschwein", items:[
-    {n:"Rücken", p:""},{n:"Keule", p:""},{n:"Filet", p:""},{n:"Gulasch", p:""},
-    {n:"Schnitzel", p:""},{n:"Für Gehacktes", p:""}]}
+  {group:"Reh", unit:"kg", items:[
+    {n:"Schlegl küchenfertig, vakuumiert", p:"20 €/kg"},
+    {n:"Rücken, vakuumiert", p:"20 €/kg"},
+    {n:"Hack", p:"15 €/kg"}]},
+  {group:"Wildschwein", unit:"kg", items:[
+    {n:"Grob zerlegt, komplett (Abnahme)", p:"9 €/kg"},
+    {n:"In der Decke", p:"3,50 €/kg"},
+    {n:"Schlegl küchenfertig, vakuumiert", p:"17 €/kg"}]},
+  {group:"Kaninchen", unit:"Stück", items:[
+    {n:"Schleppwild", p:"10 €/Stück"}]},
+  {group:"Wildgans", unit:"Paar", items:[
+    {n:"Brüste, vakuumiert (1 Paar)", p:"10 €/Paar"}]}
 ];
 const list = document.getElementById("list");
 PRODUCTS.forEach((g,gi)=>{
@@ -53,14 +59,14 @@ PRODUCTS.forEach((g,gi)=>{
     list.insertAdjacentHTML("beforeend",
       `<div class="row"><img class="thumb" src="fotos/${slug(g.group)}-${slug(it.n)}.jpg" alt="" onerror="this.remove()"><span class="n">${it.n}</span>
        <span class="p">${it.p ? it.p : "auf Anfrage"}</span>
-       <input type="number" min="0" step="0.5" inputmode="decimal" id="q${gi}_${ii}" placeholder="kg"></div>`);
+       <input type="number" min="0" step="${g.unit==='kg' ? 0.5 : 1}" inputmode="decimal" id="q${gi}_${ii}" placeholder="${g.unit}"></div>`);
   });
 });
 document.getElementById("send").onclick = () => {
   const lines = [];
   PRODUCTS.forEach((g,gi)=>g.items.forEach((it,ii)=>{
     const v = document.getElementById(`q${gi}_${ii}`).value;
-    if (v && Number(v) > 0) lines.push(`- ${g.group} ${it.n}: ${v} kg`);
+    if (v && Number(v) > 0) lines.push(`- ${g.group} ${it.n}: ${v} ${g.unit}`);
   }));
   const name = document.getElementById("name").value.trim();
   const note = document.getElementById("note").value.trim();
